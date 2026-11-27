@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Para Maddy</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#07050c">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<style>
+:root{--a:#f3a6b8;--b:#e9c98b;--ink:#fbf4ec;--dim:#b9adc4;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#050409;min-height:100vh;display:flex;gap:56px;justify-content:center;align-items:center;flex-wrap:wrap;padding:30px 16px;font-family:Inter,sans-serif;color:var(--ink);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(60% 50% at 30% 20%,#2a1440 0,transparent 70%),radial-gradient(50% 40% at 80% 90%,#3a1424 0,transparent 70%);pointer-events:none}
+button{font-family:inherit;cursor:pointer}
+.phone{width:360px;height:770px;max-width:100%;border-radius:54px;background:#000;padding:11px;box-shadow:0 0 0 2px #2a2733,0 40px 120px #000,0 0 120px color-mix(in srgb,var(--a) 25%,transparent);position:relative}
+.screen{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:#07050c}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.notch{position:absolute;top:10px;left:50%;translate:-50% 0;width:110px;height:32px;background:#000;border-radius:20px;z-index:40}
+.ui{position:absolute;inset:0;z-index:3;padding:54px 22px 18px;display:flex;flex-direction:column;pointer-events:none}
+.ui>*{pointer-events:auto}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--dim)}
+.month{font-family:Italiana;font-size:13px;letter-spacing:.4em;color:var(--b)}
+.hello{font-family:'Great Vibes';font-size:30px;color:var(--b);margin-top:6px;line-height:1.1;text-shadow:0 0 20px color-mix(in srgb,var(--a) 60%,transparent)}
+.day{display:flex;align-items:baseline;gap:8px}
+.day b{font-family:'Cormorant Garamond';font-weight:300;font-size:44px;line-height:1;background:linear-gradient(180deg,#fff,var(--b));-webkit-background-clip:text;color:transparent}
+.day span{font-family:'Cormorant Garamond';font-style:italic;color:var(--dim);font-size:15px}
+.prog{height:1px;background:var(--line);margin-top:6px;position:relative}
+.prog i{position:absolute;left:0;top:-.5px;height:2px;background:linear-gradient(90deg,var(--b),var(--a));box-shadow:0 0 10px var(--a);transition:width 1.5s}
+.view{display:none;flex:1;flex-direction:column;min-height:0;pointer-events:none}
+.view.on{display:flex}
+.view>*{pointer-events:auto}
+.spacer{flex:1;pointer-events:none!important}
+.mlabel{font-size:9px;letter-spacing:.25em;color:var(--dim);text-transform:uppercase;margin-bottom:6px;display:flex;justify-content:space-between}
+.mlabel span{letter-spacing:.1em;text-transform:none;font-style:italic;font-family:'Cormorant Garamond';font-size:12px}
+.moods{display:flex;gap:6px;overflow-x:auto;margin:0 -22px 10px;padding:2px 22px;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;-webkit-mask:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 40px),transparent);mask:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 40px),transparent);touch-action:pan-x}
+.moods.drag{cursor:grabbing}
+.moods.drag .chip{pointer-events:none}
+.moods::-webkit-scrollbar{display:none}
+.moods .chip{flex:none;user-select:none}
+/* celular real: pantalla completa */
+@media (max-width:520px){
+ body{padding:0;display:block;min-height:100dvh}
+ body:before,.side{display:none}
+ .phone{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none}
+ .screen{border-radius:0}
+ .notch{display:none}
+ .ui{padding-top:max(28px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom))}
+ .x{top:max(20px,env(safe-area-inset-top))}
+ .read{padding-top:60px}
+}
+/* modo ligero (celulares de gama media) */
+.lite .card,.lite .panel,.lite .chip,.lite .nav button,.lite .toast{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.lite .card{background:linear-gradient(160deg,rgba(40,26,52,.86),rgba(18,12,26,.9))}
+.lite .panel{background:rgba(12,8,18,.9)}
+.lite .chip,.lite .nav button:not(.main){background:rgba(30,22,40,.85)}
+.lite .card:after{display:none}
+.lite .lt{backdrop-filter:none;background:#000c}
+.lite .w{filter:none}
+.moods:after{content:"";flex:none;width:20px}
+.chip{white-space:nowrap;padding:7px 12px;border-radius:20px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-size:11px;backdrop-filter:blur(8px);transition:.3s}
+.chip.on{background:var(--a);color:#1c0f24;border-color:transparent}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:26px;padding:20px 20px 16px;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 20px 50px #0008,inset 0 1px 0 #ffffff22;min-height:196px;position:relative;overflow:hidden}
+.card:after{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent,#ffffff10,transparent 30%);animation:spin 9s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(1turn)}}
+.tag{font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:var(--a);display:flex;gap:8px;align-items:center}
+.tag:before{content:"";width:18px;height:1px;background:var(--a)}
+.q{font-family:'Cormorant Garamond';font-style:italic;font-size:20.5px;line-height:1.36;margin-top:10px;min-height:110px}
+.w{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(10px);animation:in .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes in{to{opacity:1;filter:blur(0);transform:none}}
+.who{font-family:Italiana;font-size:11px;letter-spacing:.28em;color:var(--b);margin-top:8px;text-align:right;opacity:0;transition:opacity 1.2s}
+.who.on{opacity:1}
+.cta{display:none;margin-top:10px;width:100%;height:40px;border-radius:20px;border:0;background:linear-gradient(100deg,var(--b),var(--a));color:#1c0f24;font-weight:500;font-size:12px;letter-spacing:.08em;position:relative;z-index:2}
+.cta.on{display:block}
+.seal{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(160deg,#1b1026f2,#0c0814f2);z-index:3;transition:opacity .8s,transform .8s;cursor:pointer}
+.seal.gone{opacity:0;transform:scale(1.08);pointer-events:none}
+.wax{width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9fb4,#b4234a 60%,#5c0e25);box-shadow:0 6px 20px #b4234a88,inset 0 -4px 10px #0006;display:grid;place-items:center;font-family:'Great Vibes';font-size:34px;color:#ffd7df;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07);box-shadow:0 6px 34px #ff6b8baa,inset 0 -4px 10px #0006}}
+.seal p{font-family:'Cormorant Garamond';font-style:italic;color:var(--dim);font-size:16px}
+.nav{display:flex;gap:10px;margin-top:10px}
+.nav button{flex:1;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-size:12px;letter-spacing:.12em;backdrop-filter:blur(10px);transition:.3s}
+.nav button:active{transform:scale(.96)}
+.nav .main{flex:2;border:0;background:linear-gradient(100deg,var(--b),var(--a));color:#1c0f24;font-weight:500}
+.dock{display:flex;justify-content:space-around;margin-top:12px;position:relative;z-index:5}
+.dock button{background:none;border:0;font-size:9px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase;padding:4px 6px}
+.dock button.on{color:var(--ink)}
+.dock button:before{content:"";display:block;width:4px;height:4px;border-radius:50%;margin:0 auto 6px;background:currentColor;opacity:.5}
+.dock button.on:before{background:var(--a);opacity:1;box-shadow:0 0 8px var(--a)}
+.panel{flex:1;margin-top:14px;overflow-y:auto;background:linear-gradient(160deg,rgba(10,6,16,.72),rgba(10,6,16,.55));border:1px solid var(--line);border-radius:26px;padding:18px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);scrollbar-width:none}
+.panel h3{font-family:'Great Vibes';font-weight:400;font-size:32px;color:var(--b);line-height:1}
+.panel .sub{font-family:'Cormorant Garamond';font-style:italic;color:var(--dim);font-size:15px;margin:4px 0 14px}
+.lrow{display:flex;align-items:center;gap:12px;padding:11px 10px;border-radius:16px;border:1px solid var(--line);margin-bottom:8px;background:var(--glass);transition:.3s;width:100%;text-align:left;color:var(--ink)}
+.lrow .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex:none}
+.lrow b{display:block;font-weight:500;font-size:13px}
+.lrow em{font-style:normal;font-size:11px;color:var(--dim)}
+.lrow.lock{opacity:.55}
+.lrow.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.stat{border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--glass)}
+.stat b{font-family:'Cormorant Garamond';font-size:30px;font-weight:300;display:block;line-height:1}
+.stat span{font-size:10px;color:var(--dim);letter-spacing:.1em}
+.big{grid-column:span 2}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.photos div{aspect-ratio:3/4;border-radius:12px;background:linear-gradient(150deg,color-mix(in srgb,var(--a) 50%,#000),#120a1c);display:grid;place-items:end center;font-size:9px;color:#fff9;padding:6px;text-align:center}
+.shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.shapes button{padding:12px 4px;border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-size:11px}
+.shapes button span{display:block;font-size:20px;margin-bottom:4px}
+.shapes button.on{border-color:var(--a);box-shadow:0 0 14px color-mix(in srgb,var(--a) 50%,transparent)}
+.wish{width:100%;height:42px;border-radius:21px;border:0;background:linear-gradient(100deg,var(--b),var(--a));color:#1c0f24;font-weight:500;font-size:12px}
+.wishes{margin-top:10px;font-family:'Cormorant Garamond';font-style:italic;color:var(--dim);font-size:14px}
+.toast{position:absolute;left:50%;bottom:110px;translate:-50% 20px;z-index:50;background:#000c;border:1px solid var(--line);padding:10px 16px;border-radius:20px;font-size:12px;opacity:0;transition:.4s;pointer-events:none;white-space:nowrap;backdrop-filter:blur(10px)}
+.toast.on{opacity:1;translate:-50% 0}
+/* ===== carta ===== */
+.lt{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;flex-direction:column;gap:26px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--le) 35%,#0000),#000d 70%);backdrop-filter:blur(6px)}
+.lt.show{display:flex;animation:fade .6s}
+@keyframes fade{from{opacity:0}}
+.env{position:relative;width:250px;height:165px;perspective:800px;cursor:pointer;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-1deg)}}
+.env>div{position:absolute;inset:0;border-radius:6px}
+.eb{background:var(--le);box-shadow:0 20px 50px #000a}
+.pp{inset:10px 14px auto!important;height:140px;background:var(--lp);z-index:2;transition:transform 1s .75s cubic-bezier(.3,.7,.2,1);display:grid;place-items:center;font-family:'Great Vibes';color:var(--la);font-size:26px}
+.ef{z-index:3;background:linear-gradient(180deg,color-mix(in srgb,var(--le) 80%,#fff),var(--le));clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.flap{z-index:4;background:linear-gradient(180deg,color-mix(in srgb,var(--le) 75%,#000),var(--le));clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:top;transition:transform .9s cubic-bezier(.4,0,.2,1),z-index 0s .45s}
+.env .wax{position:absolute;left:50%;top:84px;translate:-50% -50%;z-index:5;transition:transform .5s,opacity .5s}
+.env.open .flap{transform:rotateX(180deg);z-index:1}
+.env.open .wax{transform:scale(1.6);opacity:0}
+.env.open .pp{transform:translateY(-90px)}
+.env.open{animation:none}
+.hint{font-family:'Cormorant Garamond';font-style:italic;color:#fffc;font-size:17px;text-align:center}
+.hint b{display:block;font-family:'Great Vibes';font-weight:400;font-size:34px;color:var(--la2)}
+.read{position:absolute;inset:0;z-index:6;background:radial-gradient(120% 80% at 50% 0,color-mix(in srgb,var(--lp) 92%,#fff),var(--lp));color:var(--li);padding:64px 28px 40px;overflow-y:auto;opacity:0;transform:scale(.5) translateY(120px);transition:opacity .9s,transform 1.1s cubic-bezier(.2,.8,.2,1);pointer-events:none;scrollbar-width:none}
+.lt.reading .read{opacity:1;transform:none;pointer-events:auto}
+.read:before{content:"";position:absolute;inset:14px;border:1px solid color-mix(in srgb,var(--la) 45%,transparent);border-radius:20px;pointer-events:none}
+.read .rd{font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:var(--la);text-align:center}
+.read h2{font-family:'Great Vibes';font-weight:400;font-size:44px;line-height:1.05;text-align:center;color:var(--la);margin:10px 0 18px}
+.read .body p{font-family:'Cormorant Garamond';font-style:italic;font-size:19px;line-height:1.5;margin-bottom:14px}
+.read .sig{font-family:'Great Vibes';font-size:30px;text-align:right;color:var(--la);margin-top:10px;opacity:0;transition:opacity 1.5s}
+.read .sig.on{opacity:1}
+.read .orn{text-align:center;color:var(--la);letter-spacing:.6em;margin:6px 0}
+.x{position:absolute;top:46px;right:22px;z-index:8;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#0005;color:#fff;font-size:18px;display:none}
+.lt.reading .x{display:block}
+.petals{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.petals i{position:absolute;top:-30px;font-style:normal;animation:fall linear forwards;color:var(--la)}
+@keyframes fall{to{transform:translate(var(--dx),820px) rotate(var(--r));opacity:.2}}
+/* lado */
+.side{max-width:400px}
+.side small{font-size:10px;letter-spacing:.4em;color:var(--a);text-transform:uppercase}
+.side h1{font-family:'Great Vibes';font-weight:400;font-size:64px;line-height:1;margin:8px 0 14px;color:var(--b)}
+.side p{color:var(--dim);font-size:14px;line-height:1.7}
+.side h4{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink);margin:22px 0 10px;font-weight:500}
+.sim{display:flex;flex-wrap:wrap;gap:6px}
+.sim button{padding:8px 12px;border-radius:18px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font-size:12px}
+.sim button.on{background:var(--a);color:#1c0f24;border-color:transparent}
+.guide{display:grid;gap:8px}
+.guide div{font-size:13px;color:var(--dim);line-height:1.5}
+.guide b{color:var(--ink);font-weight:500}
+</style></head><body>
+
+<div class="phone"><div class="screen">
+ <canvas id="gl"></canvas><div class="notch"></div>
+ <div class="ui">
+  <div class="top"><span class="month" id="mes"></span><span id="fecha"></span></div>
+  <div class="hello" id="hello">Buenos días, Maddy</div>
+  <div class="day"><b id="n">1</b><span id="dsub">de 365 días contigo</span></div>
+  <div class="prog"><i id="bar"></i></div>
+
+  <section class="view on" id="v-hoy">
+   <div class="spacer"></div>
+   <div class="mlabel">¿Cómo estás hoy?<span>desliza →</span></div>
+   <div class="moods" id="moods"></div>
+   <div class="card">
+    <div class="seal" id="seal"><div class="wax">M</div><p id="sealtxt">Toca el sello para abrir tu día</p></div>
+    <div class="tag" id="tag">Carta del día</div>
+    <p class="q" id="q"></p>
+    <p class="who" id="w"></p>
+    <button class="cta" id="cta">Abrir tu carta ✦</button>
+   </div>
+   <div class="nav"><button id="prev">Ayer</button><button class="main" id="next">Mañana ✦</button></div>
+  </section>
+
+  <section class="view" id="v-cartas"><div class="panel">
+   <h3>Tus cartas</h3><p class="sub">Algunas se abren solo en su día. Otras, cuando las necesites.</p>
+   <div id="lista"></div>
+  </div></section>
+
+  <section class="view" id="v-nos"><div class="panel">
+   <h3>Nosotros</h3><p class="sub">Lo que llevamos y lo que nos falta por vivir.</p>
+   <div class="stats">
+    <div class="stat big"><b id="juntos">0</b><span>DÍAS JUNTOS</span></div>
+    <div class="stat"><b id="abiertas">0</b><span>CARTAS ABIERTAS</span></div>
+    <div class="stat"><b id="faltan">365</b><span>DÍAS POR ABRIR</span></div>
+   </div>
+   <div class="photos"><div>nuestra primera foto</div><div>ese viaje</div><div>tu risa</div><div>la película</div><div>nosotros</div><div>lo que viene</div></div>
+  </div></section>
+
+  <section class="view" id="v-cielo"><div class="panel">
+   <h3>Tu cielo</h3><p class="sub">Elige en qué se convierten tus estrellas. Toca el cielo para que estallen.</p>
+   <div class="shapes" id="shapes"></div>
+   <button class="wish" id="wish">Pedir un deseo ✦</button>
+   <div class="wishes" id="wishes"></div>
+  </div></section>
+
+  <nav class="dock" id="dock"><button data-v="hoy" class="on">Hoy</button><button data-v="cartas">Cartas</button><button data-v="nos">Nosotros</button><button data-v="cielo">Cielo</button></nav>
+ </div>
+
+ <div class="lt" id="lt">
+  <div class="env" id="env"><div class="eb"></div><div class="pp" id="pp">Maddy</div><div class="ef"></div><div class="flap"></div><div class="wax">M</div></div>
+  <p class="hint" id="hint"><b id="ltitle"></b>Toca el sello para abrirla</p>
+  <div class="read" id="read"><p class="rd" id="rdate"></p><h2 id="rh"></h2><div class="orn">✦ ✦ ✦</div><div class="body" id="rbody"></div><p class="sig" id="rsig"></p></div>
+  <button class="x" id="x">×</button>
+  <div class="petals" id="petals"></div>
+ </div>
+ <div class="toast" id="toast"></div>
+</div></div>
+
+<div class="side">
+ <small>Preview · versión 3</small>
+ <h1>Para Maddy</h1>
+ <p>Una app que la acompaña 365 días. Las estrellas cambian de forma cada día (corazón, rosa, clavel, mariposa, luna…). Si está triste, le responde. Y en las fechas especiales se abre una carta con su propia animación y sus propios colores.</p>
+ <h4>Simula un día (solo para ti)</h4>
+ <div class="sim" id="sim"></div>
+ <h4>Cómo se usa</h4>
+ <div class="guide">
+  <div><b>Hoy:</b> rompe el sello y lee la frase del día. «Ayer» deja releer las anteriores; las de mañana están bloqueadas. Arriba elige cómo se siente y la app le responde.</div>
+  <div><b>Cartas:</b> cartas selladas. Las de fecha (cumpleaños, Navidad…) se abren solo ese día; «Cuando estés triste» y «Cuando no puedas dormir» están siempre abiertas.</div>
+  <div><b>Nosotros:</b> días juntos y las fotos de ustedes (de la película).</div>
+  <div><b>Cielo:</b> elige la forma de las estrellas y pide deseos, que se quedan guardados.</div>
+ </div>
+</div>
+
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+/* ======================= CONFIGURACIÓN ======================= */
+const CFG={
+ nombre:'Maddy',
+ inicio:'2026-11-28',        // día 1 de la app = su cumpleaños
+ juntosDesde:'2026-04-03',   // empezamos a salir
+ firma:'Siempre tuyo'
+};
+/* ============================================================= */
+
+const $=id=>document.getElementById(id), R=Math.random;
+const d0=s=>{const d=typeof s==='string'?new Date(s+'T00:00:00'):new Date(s);d.setHours(0,0,0,0);return d};
+const addD=(s,n)=>{const d=d0(s);d.setDate(d.getDate()+n);return d};
+const diff=(a,b)=>Math.round((d0(a)-d0(b))/864e5);
+const fmt=d=>d.toLocaleDateString('es',{day:'numeric',month:'long'});
+let HOY=d0(new Date()); if(HOY<d0(CFG.inicio)) HOY=d0(CFG.inicio);
+
+/* ---------- temas ---------- */
+const MESES=[['Enero','#9ec9ff','#e6f0ff','#0a1630'],['Febrero','#ff5c8a','#ffc2d1','#2a0614'],['Marzo','#a8f0c6','#fff3b0','#07201a'],['Abril','#ffb3d9','#c9b6ff','#1e0f2e'],['Mayo','#ffd36b','#ff9a76','#2a1406'],['Junio','#6be3ff','#ffe08a','#04202b'],['Julio','#ff8a5c','#ffd1a1','#2b0d05'],['Agosto','#ffcf6b','#ff6b9a','#2a0d1a'],['Septiembre','#d9a066','#f5d6a8','#1f1206'],['Octubre','#ff7a3d','#b46bff','#1a0820'],['Noviembre','#f3a6b8','#e9c98b','#1a0f2a'],['Diciembre','#c9e4ff','#ffffff','#08101e']];
+
+/* ---------- frases diarias ---------- */
+const FR=[
+ ["Quien tiene un porqué para vivir soporta casi cualquier cómo. Mi porqué aprendió a decir tu nombre.","a la manera de Nietzsche"],
+ ["Amar a alguien es verlo como Dios quiso que fuera. Yo te miro así cada mañana, sin pestañear.","a la manera de Dostoievski"],
+ ["El inconsciente no conoce el tiempo. Por eso, en mis sueños, ya llevamos toda la vida juntos.","a la manera de Freud"],
+ ["Hay que llevar un caos dentro para dar a luz una estrella danzante. Tú eres la estrella; yo, feliz, el caos.","a la manera de Nietzsche"],
+ ["El infierno es no poder amar. Contigo entendí que el cielo tiene ojos y se ríe de mis chistes malos.","a la manera de Dostoievski"],
+ ["Sé paciente con lo que no está resuelto en tu corazón. El mío ya está resuelto: eres tú.","a la manera de Rilke"],
+ ["En medio del invierno descubrí que había en mí un verano invencible. Tenía tu risa.","a la manera de Camus"],
+ ["Te quiero como se quieren ciertas cosas oscuras: en secreto, entre la sombra y el alma. Y a plena luz también.","a la manera de Neruda"],
+ ["Tengo en mí todos los sueños del mundo, y en casi todos apareces tú.","a la manera de Pessoa"],
+ ["Lo que se hace por amor está siempre más allá del bien y del mal. Por eso te hice un año entero.","a la manera de Nietzsche"],
+ ["Somos del tamaño de lo que vemos. Desde que te veo a ti, no me cabe el mundo.","a la manera de Pessoa"],
+ ["Amar no es mirarse el uno al otro, es mirar juntos en la misma dirección. Yo miro hacia donde vas tú.","a la manera de Saint-Exupéry"],
+ ["El hombre es un misterio que hay que descifrar. Tú eres el único misterio que quiero pasar la vida descifrando.","a la manera de Dostoievski"],
+ ["La felicidad no es un lugar al que se llega. Resulta que es una persona que te escribe «buenos días».","hoy, solo para ti"],
+];
+
+/* ---------- ánimo ---------- */
+const MOODS={
+ normal:{l:'Normal ☁︎',forma:'margarita',tema:['#f3c6a6','#fff1e0','#1c1410'],fr:[
+  ["Un día normal contigo vale más que cualquier día extraordinario sin ti.","para los días tranquilos"],
+  ["Pessoa decía que la vida es lo que hacemos de ella. Hoy hazla suave, sin prisa, como te gusta.","a la manera de Pessoa"]]},
+ feliz:{l:'Feliz ☀︎',forma:'mariposa',tema:['#ffd36b','#ff9a76','#2a1406'],fr:[
+  ["Nietzsche decía que un día sin bailar es un día perdido. Hoy, por favor, baila. Y si puedes, conmigo.","para tus días bonitos"],
+  ["Tu felicidad es mi parte favorita del día, aunque no esté ahí para verla.","para tus días bonitos"]]},
+ enamorada:{l:'Enamorada ♡',forma:'rosa',tema:['#ff6f91','#ffc2d1','#2a0614'],fr:[
+  ["Si hoy me quieres un poquito más que ayer, te informo que yo ya iba por delante.","para cuando me quieres"],
+  ["Neruda pedía hacer contigo lo que la primavera hace con los cerezos. Yo solo pido verte sonreír así, siempre.","a la manera de Neruda"]]},
+ extrana:{l:'Te extraño',forma:'corazon',tema:['#ff8fab','#ffd1dc','#2a0614'],fr:[
+  ["La distancia es al amor lo que el viento al fuego: apaga el pequeño y aviva el grande. Lo nuestro es un incendio.","como decía un viejo francés"],
+  ["Si me extrañas, cierra los ojos: el que te está pensando en este momento soy yo.","para cuando me extrañas"]]},
+ estresada:{l:'Estresada',forma:'infinito',tema:['#8fd3ff','#e0f4ff','#061826'],fr:[
+  ["Séneca escribió que no es que tengamos poco tiempo, sino que perdemos mucho. No lo pierdas preocupándote: una cosa a la vez, y yo contigo.","a la manera de Séneca"],
+  ["Lo que tienes que hacer hoy no define lo que vales. Tú ya vales todo.","para tus días pesados"]]},
+ triste:{l:'Triste',forma:'luna',tema:['#9ec9ff','#dfe9ff','#0b1530'],carta:'triste',fr:[
+  ["Nietzsche decía que lo que no nos mata nos hace más fuertes. Hoy no tienes que ser fuerte, Maddy. Hoy deja que yo te sostenga.","para tu día gris"],
+  ["Las noches más oscuras son las que dejan ver más estrellas. Mira: todas estas están brillando para ti.","para tu día gris"],
+  ["Dostoievski creía que el dolor es el origen de la conciencia. Tu tristeza también es parte de lo hermosa que eres por dentro.","para tu día gris"]]},
+ cansada:{l:'Cansada',forma:'luna',tema:['#c9b6ff','#f0e6ff','#140d2a'],fr:[
+  ["Descansa. El mundo puede esperar; yo te espero siempre.","para cuando no puedes más"],
+  ["Hasta el sol se acuesta cada tarde y nadie le dice que es débil.","para cuando no puedes más"]]},
+ ansiosa:{l:'Ansiosa',forma:'infinito',tema:['#a8f0c6','#e6fff2','#06201a'],fr:[
+  ["Respira conmigo: entra el aire… sale el miedo. Lo que te preocupa es una ola, y tú eres el mar.","para calmar tu corazón"],
+  ["Marco Aurelio escribió que sufrimos más en la imaginación que en la realidad. Quédate en este segundo, aquí donde yo te quiero.","a la manera de Marco Aurelio"]]},
+ enojada:{l:'Enojada',forma:'estrella',tema:['#ff7a5c','#ffd0b8','#2a0a05'],fr:[
+  ["Tienes derecho a estar enojada. Desahógate, grita en una almohada si quieres; cuando termines, aquí te espera un abrazo.","para tus días de fuego"],
+  ["Hasta las estrellas arden. Y siguen siendo lo más bonito del cielo.","para tus días de fuego"]]},
+ sueno:{l:'Sin dormir',forma:'luna',tema:['#c9b6ff','#f0e6ff','#0a0618'],carta:'dormir',fr:[
+  ["Cierra los ojos y piensa en mí, que esta noche me toca a mí cuidarte el sueño.","para tus noches largas"]]}
+};
+const MOOD_TXT={normal:'Para tus días tranquilos',feliz:'Para tus días bonitos',enamorada:'Para cuando me quieres',extrana:'Para cuando me extrañas',estresada:'Para tus días pesados',triste:'Para cuando estás triste',cansada:'Para cuando estás cansada',ansiosa:'Para calmar tu corazón',enojada:'Para tus días de fuego',sueno:'Para cuando no puedes dormir'};
+
+/* ---------- cartas ---------- */
+const LET=[
+ {id:'cumple',ic:'🎂',t:'Feliz cumpleaños',f:'2026-11-28',forma:'nombre',env:'#b4234a',paper:'#fff4ec',ink:'#4a1426',acc:'#b8862f',pet:['✿','❀','✦'],tema:['#ff9fb4','#f5d28a','#2a0c1a'],
+  h:'Feliz cumpleaños, mi Maddy',b:[
+  "Hoy el mundo cumple un año más de tenerte, y yo cumplo un año más sin entender cómo tuve tanta suerte.",
+  "Dostoievski escribió que la belleza salvará al mundo. Creo que se quedó corto: a mí ya me salvó, y tiene tu nombre, tu risa y esa forma tuya de mirarme cuando crees que no me doy cuenta.",
+  "Por eso te hice esto. No es un regalo de un día: es un año entero. Cada mañana, durante 365 días, aquí te va a estar esperando algo mío. Una frase, una carta, una flor hecha de estrellas. Para que ningún día de este año empiece sin que sepas cuánto te quiero.",
+  "Hay cartas que solo se abren en su fecha. Otras están ahí para cuando estés triste o no puedas dormir. Ábrelas cuando las necesites: yo ya estoy dentro de cada una.",
+  "Feliz cumpleaños, amor. Que este año te trate como te mereces. Y si no lo hace, aquí estoy yo para recordártelo."]},
+ {id:'nochebuena',ic:'🕯️',t:'Nochebuena',f:'2026-12-24',forma:'estrella',env:'#1d4d3a',paper:'#fbf3e4',ink:'#3d1a12',acc:'#a8322d',pet:['✦','·','✧'],tema:['#ffd27a','#ff8a6b','#0c1a14'],
+  h:'La noche más bonita',b:[
+  "Dicen que esta noche una estrella guio a unos viajeros hasta el lugar exacto. A mí me pasó lo mismo, solo que mi estrella eras tú.",
+  "Esta noche, cuando todos brinden, voy a brindar en silencio por ti. Por lo que fuimos este año y por todo lo que todavía no nos atrevemos a soñar en voz alta.",
+  "Feliz Nochebuena, mi amor."]},
+ {id:'navidad',ic:'🎄',t:'Navidad',f:'2026-12-25',forma:'arbol',env:'#8c1c24',paper:'#fbf3e4',ink:'#3d1a12',acc:'#1f6b45',pet:['❄','✦','❅'],tema:['#ff6b6b','#7be0a6','#0a1a12'],
+  h:'Feliz Navidad, amor',b:[
+  "No necesito nada bajo el árbol. Lo único que pedí el año pasado ya me lo dieron, y está leyendo esto.",
+  "Gracias por ser hogar. Por ser el lugar al que vuelvo aunque no me mueva. Que esta Navidad te abrace tanto como quisiera abrazarte yo.",
+  "Feliz Navidad, Maddy."]},
+ {id:'finano',ic:'🥂',t:'Último día del año',f:'2026-12-31',forma:'infinito',env:'#1a1f4a',paper:'#11163a',ink:'#f4e6c2',acc:'#e9c98b',pet:['✦','✧','·'],tema:['#e9c98b','#9ec9ff','#060a20'],
+  h:'Gracias por este año',b:[
+  "Antes de que se acabe el año quiero darte las gracias. Por cada risa, por cada pelea que supimos arreglar, por cada vez que me elegiste aunque fuera difícil.",
+  "Si pudiera repetir este año, lo haría igual. Solo cambiaría una cosa: te abrazaría más.",
+  "Nos vemos al otro lado de la medianoche."]},
+ {id:'anonuevo',ic:'🎆',t:'Año nuevo',f:'2027-01-01',forma:'fuegos',env:'#0f1433',paper:'#0f1433',ink:'#f4e6c2',acc:'#ffd27a',pet:['✦','✺','✧'],tema:['#ffd27a','#ff7ab6','#05081a'],
+  h:'Feliz 2027',b:[
+  "Nietzsche hablaba del eterno retorno: vivir la misma vida una y otra vez, para siempre. Si me tocara, yo diría que sí sin pensarlo, siempre que en todas estés tú.",
+  "Este año que empieza ya es mejor que el anterior, porque lo empiezo sabiendo que te tengo.",
+  "Feliz año nuevo, amor de mi vida."]},
+ {id:'valentin',ic:'💌',t:'San Valentín',f:'2027-02-14',forma:'corazon',env:'#9c0f2e',paper:'#fff0f2',ink:'#5a0f22',acc:'#c2183f',pet:['❤','❥','♡'],tema:['#ff4f7b','#ffc2d1','#2a0410'],
+  h:'Mi San Valentín',b:[
+  "Hoy todo el mundo regala flores. Yo llevo meses regalándotelas hechas de estrellas, así que hoy te regalo otra cosa: la promesa de que te voy a seguir eligiendo.",
+  "No por costumbre, sino por convicción. Cada día. Incluso los difíciles.",
+  "Feliz San Valentín, Maddy. Eres mi persona favorita en todo el universo."]},
+ {id:'aniversario',ic:'💍',t:'Nuestro primer año',f:'2027-04-03',forma:'infinito',env:'#7a1638',paper:'#fff6ef',ink:'#4a1426',acc:'#b8862f',pet:['❤','✿','✦'],tema:['#ff7aa2','#f5d28a','#26081a'],
+  h:'Un año de nosotros',b:[
+  "El 3 de abril de 2026 empezamos a salir. Ese día no sabía que estaba empezando lo mejor que me iba a pasar.",
+  "Hoy cumplimos un año. Doce meses, 365 días, y tú abriste esta app en cada uno de ellos. Si lo piensas, este año entero estuvo escrito para ti desde antes de que lo vivieras.",
+  "Nietzsche preguntaba si volverías a vivir tu vida igual, una y otra vez, para siempre. Con este año mi respuesta es fácil: sí. Cada día. Contigo.",
+  "Feliz primer aniversario, Maddy. Vamos por todos los que siguen."]},
+ {id:'cien',ic:'💯',t:'Día 100',f:addD(CFG.inicio,99),forma:'rosa',env:'#6b2a5c',paper:'#fbf0f6',ink:'#3d1233',acc:'#a8457f',pet:['✿','✦'],tema:['#e08ad0','#ffd0ea','#1c0820'],
+  h:'Cien días de ti',b:[
+  "Llevas cien días abriendo esta app. Cien mañanas en las que lo primero que leíste fue que te quiero.",
+  "Y todavía me faltan 265 formas de decírtelo."]},
+ {id:'triste',ic:'🌧️',t:'Cuando estés triste',f:null,forma:'luna',env:'#2b3f66',paper:'#eef3fb',ink:'#1c2a44',acc:'#4b6fa8',pet:['·','✦','✧'],tema:['#9ec9ff','#dfe9ff','#0b1530'],
+  h:'Para tu día gris',b:[
+  "Si estás leyendo esto es porque hoy pesa. Está bien. No tienes que explicarme nada.",
+  "Quiero que sepas algo: no te quiero solo cuando estás bien. Te quiero también así, cansada, con los ojos tristes y el corazón apretado. Esa también eres tú, y también es mía.",
+  "Dostoievski decía que hay que amar la vida más que el sentido de la vida. Hoy no busques el sentido. Respira, toma agua, abrázate fuerte. Y escríbeme: voy para allá aunque sea con palabras.",
+  "Esto también pasa. Y cuando pase, yo voy a seguir aquí."]},
+ {id:'dormir',ic:'🌙',t:'Cuando no puedas dormir',f:null,forma:'estrella',env:'#2a1f4a',paper:'#15112a',ink:'#e8def8',acc:'#c9b6ff',pet:['·','✧'],tema:['#c9b6ff','#f0e6ff','#0a0618'],
+  h:'Duerme, amor',b:[
+  "Apaga todo menos esta pantalla un momento. Mira las estrellas que se mueven ahí atrás: respiran despacio. Respira con ellas.",
+  "Imagina que estoy al lado. Que te paso la mano por el pelo. Que no hay nada que resolver hasta mañana.",
+  "Cuenta conmigo, no ovejas: uno, te quiero. Dos, te quiero. Tres…"]},
+];
+
+/* ---------- estado ---------- */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('maddy_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('maddy_'+k,JSON.stringify(v))}catch(e){}}};
+let opened=new Set(store.get('opened',[])), wishes=store.get('wishes',[]);
+let view=1, mood=null, sealOpen=false, manualShape=null;
+const dayNum=()=>diff(HOY,CFG.inicio)+1;
+const special=()=>LET.find(l=>l.f&&diff(HOY,l.f)===0);
+const unlocked=l=>!l.f||diff(HOY,l.f)>=0;
+const FORMAS_DIA=['corazon','rosa','clavel','mariposa','luna','estrella','infinito','margarita'];
+
+/* ======================= THREE ======================= */
+const LITE=/[?&]lite/.test(location.search)||(!/[?&]full/.test(location.search)&&(/Android|Mobi/i.test(navigator.userAgent)||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4));
+if(LITE)document.documentElement.classList.add('lite');
+const cv=$('gl'),RN=new THREE.WebGLRenderer({canvas:cv,antialias:!LITE,powerPreference:'high-performance'});
+RN.setPixelRatio(Math.min(devicePixelRatio,LITE?1.25:2));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.set(0,0,9);
+const neb=new THREE.ShaderMaterial({depthWrite:false,defines:{OCT:LITE?4:6},uniforms:{t:{value:0},c1:{value:new THREE.Color()},c2:{value:new THREE.Color()},c3:{value:new THREE.Color()}},
+ vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,.999,1.);}`,
+ fragmentShader:`varying vec2 v;uniform float t;uniform vec3 c1,c2,c3;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+ float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<OCT;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}
+ void main(){vec2 p=v*vec2(1.,2.)*2.;float q=fbm(p+t*.03);float r=fbm(p+q*2.+vec2(t*.05,-t*.02));
+ vec3 col=mix(c3*.6,c1*.5,smoothstep(.35,.85,r));col=mix(col,c2*.45,smoothstep(.6,1.,q*r*1.6));
+ col*=1.-length(v-.5)*1.1;float st=step(.9985,h(floor(v*vec2(380.,760.))))*(.5+.5*sin(t*2.+h(floor(v*380.))*40.));
+ gl_FragColor=vec4(col+st,1.);}`});
+const bg=new THREE.Mesh(new THREE.PlaneGeometry(2,2),neb);bg.frustumCulled=false;scene.add(bg);
+
+// partículas: todo el movimiento ocurre en la GPU (sin bucle en JS por cada partícula)
+const N=LITE?5000:9000,rnd=new Float32Array(N),aFrom=new Float32Array(N*3);let aTo=new Float32Array(N*3);
+for(let i=0;i<N;i++){rnd[i]=R();aFrom[i*3]=(R()-.5)*10;aFrom[i*3+1]=(R()-.5)*14;aFrom[i*3+2]=(R()-.5)*8;}
+const g=new THREE.BufferGeometry();
+const fromAttr=new THREE.BufferAttribute(aFrom,3),toAttr=new THREE.BufferAttribute(aTo,3);
+g.setAttribute('position',toAttr);g.setAttribute('aFrom',fromAttr);g.setAttribute('r',new THREE.BufferAttribute(rnd,1));
+g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),20);
+const pm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+ uniforms:{t:{value:0},op:{value:1},prog:{value:0},burst:{value:0},beat:{value:1},c1:{value:new THREE.Color()},c2:{value:new THREE.Color()},sz:{value:LITE?1.35:1}},
+ vertexShader:`attribute float r;attribute vec3 aFrom;uniform float t,prog,burst,beat,sz;varying float vr;
+ void main(){vr=r;float k=clamp(prog*1.5-r*.5,0.,1.);k=k*k*(3.-2.*k);vec3 p=mix(aFrom,position,k);
+  float ex=burst*(2.+r*5.);vec2 c=vec2(0.,1.05);p.xy=(p.xy-c)*beat*(1.+ex*.35)+c;p.z+=ex*(r-.5)*3.;
+  p.x+=sin(t+r*20.)*.015;p.y+=cos(t*1.3+r*20.)*.015;
+  vec4 mv=modelViewMatrix*vec4(p,1.);gl_PointSize=(1.+r*2.4)*(1.+.4*sin(t*2.+r*30.))*(9./-mv.z)*sz;gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`uniform vec3 c1,c2;uniform float op;varying float vr;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,d);a*=a*.6+.4;gl_FragColor=vec4(mix(c1,c2,vr),a*${LITE?'.62':'.42'}*op);}`});
+const pts=new THREE.Points(g,pm);scene.add(pts);
+const D=LITE?300:600,dp=new Float32Array(D*3);for(let i=0;i<D*3;i++)dp[i]=(R()-.5)*14;
+const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+const dust=new THREE.Points(dg,new THREE.PointsMaterial({size:.035,color:0xffffff,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(dust);
+let comp=null;
+if(!LITE){comp=new EffectComposer(RN);comp.addPass(new RenderPass(scene,cam));comp.addPass(new UnrealBloomPass(new THREE.Vector2(1,1),.7,.5,.35));}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;RN.setSize(w,h,false);comp&&comp.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();}
+size();addEventListener('resize',size);
+
+/* ---------- formas ---------- */
+const TAU=Math.PI*2;
+function tallo(){const r=R();if(r<.7){const t=R();return[.06*Math.sin(t*4)+(R()-.5)*.03,-t*1.7,(R()-.5)*.03]}
+ const t=R(),sd=R()<.5?-1:1,w=Math.sin(t*Math.PI)*.17*(R()*2-1);return[sd*t*.55-w*.5,-1+t*.35+w*.85*sd,(R()-.5)*.03]}
+function starPt(){let x,y,a,rr;do{x=R()*2-1;y=R()*2-1;a=Math.atan2(y,x);rr=.42+.58*Math.pow(Math.abs(Math.cos(2.5*(a-Math.PI/2))),3)}while(x*x+y*y>rr*rr);return[x,y]}
+let textPts=[];
+async function prepText(txt){try{await document.fonts.load('150px "Great Vibes"')}catch(e){}
+ const c=document.createElement('canvas');c.width=640;c.height=240;const x=c.getContext('2d');
+ x.font='150px "Great Vibes"';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(txt,320,120);
+ const d=x.getImageData(0,0,640,240).data;textPts=[];
+ for(let y=0;y<240;y+=2)for(let xx=0;xx<640;xx+=2)if(d[(y*640+xx)*4+3]>128)textPts.push([(xx-320)/100,-(y-120)/100]);}
+const SH={
+ corazon:{ic:'♥',l:'Corazón',f:i=>{const t=R()*TAU,k=Math.sqrt(R()),s=i%3?k:1;return[16*Math.sin(t)**3*s,(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*s,(R()-.5)*8*(1-s*.6)]}},
+ rosa:{ic:'🌹',l:'Rosa',f:()=>{if(R()<.17)return tallo();const l=Math.pow(R(),.7),f=R()*TAU,v=R(),m=.7+.3*Math.abs(Math.cos(2.5*(f+l*11)));
+  let rr=(.12+l*.75)*m*(.55+.45*v);if(v>.88)rr*=1+(v-.88)*2.5*l;return[rr*Math.cos(f),v*(.55+.2*(1-l)),rr*Math.sin(f)]}},
+ clavel:{ic:'🌸',l:'Clavel',f:()=>{const r=R();if(r<.15)return tallo();if(r<.2){const t=R(),a=R()*TAU,q=.13*(1-t*.6);return[q*Math.cos(a),-t*.3,q*Math.sin(a)]}
+  const f=R()*TAU,th=Math.acos(R()),fr=.62*(1+.15*Math.sin(16*f+th*12)*Math.sin(th*10))*(.8+.2*R());return[fr*Math.sin(th)*Math.cos(f),.05+fr*Math.cos(th)*.75,fr*Math.sin(th)*Math.sin(f)]}},
+ margarita:{ic:'🌼',l:'Margarita',f:()=>{const r=R();if(r<.15)return tallo();if(r<.35){const q=Math.sqrt(R())*.22,a=R()*TAU;return[q*Math.cos(a),.35+q*Math.sin(a),.05+(R()-.5)*.04]}
+  const a=Math.floor(R()*16)/16*TAU,t=R(),w=(R()-.5)*.16*Math.sin(t*Math.PI),q=.24+t*.72;return[Math.cos(a)*q-Math.sin(a)*w,.35+Math.sin(a)*q+Math.cos(a)*w,t*t*.15]}},
+ mariposa:{ic:'🦋',l:'Mariposa',f:i=>{const t=R()*12*Math.PI,r=Math.exp(Math.sin(t))-2*Math.cos(4*t)+Math.pow(Math.sin((2*t-Math.PI)/24),5),s=i%3?Math.sqrt(R()):1,x=Math.sin(t)*r*s;return[x,Math.cos(t)*r*s,Math.abs(x)*.35]}},
+ luna:{ic:'☾',l:'Luna',f:()=>{let x,y;do{x=R()*2-1;y=R()*2-1}while(x*x+y*y>1||(x-.45)**2+(y-.18)**2<.7);return[x,y,(R()-.5)*.15]}},
+ estrella:{ic:'★',l:'Estrella',f:()=>{const p=starPt();return[p[0],p[1],(R()-.5)*.15]}},
+ infinito:{ic:'∞',l:'Infinito',f:()=>{const t=R()*TAU,s=1+Math.sin(t)**2;return[Math.cos(t)/s*1.4+(R()-.5)*.09,Math.sin(t)*Math.cos(t)/s*1.4+(R()-.5)*.09,(R()-.5)*.12]}},
+ arbol:{ic:'🎄',l:'Árbol',f:()=>{const r=R();if(r<.05)return[(R()-.5)*.15,-R()*.25,(R()-.5)*.15];if(r<.12){const p=starPt();return[p[0]*.16,1.55+p[1]*.16,0]}
+  const t=R(),a=r<.35?t*32:R()*TAU,q=(1-t)*.75*(r<.35?1:.75+.25*R())*(1+.15*((t*5)%1));return[Math.cos(a)*q,t*1.45,Math.sin(a)*q]}},
+ fuegos:{ic:'🎆',l:'Fuegos',f:i=>{const C=[[-.8,.6],[.75,.9],[0,.05],[-.3,1.35],[.9,-.2]],c=C[i%5],u=R()*2-1,a=R()*TAU,s=Math.sqrt(1-u*u),q=Math.pow(R(),.3)*(.45+(i%5)*.06);return[c[0]+s*Math.cos(a)*q,c[1]+u*q,s*Math.sin(a)*q]}},
+ nombre:{ic:'M',l:'Maddy',f:()=>{if(!textPts.length)return[0,0,0];const p=textPts[Math.floor(R()*textPts.length)];return[p[0]+(R()-.5)*.03,p[1]+(R()-.5)*.03,(R()-.5)*.2]}},
+};
+const cache={};
+function build(k){if(cache[k])return cache[k];const a=new Float32Array(N*3);let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+ for(let i=0;i<N;i++){const p=SH[k].f(i);a[i*3]=p[0];a[i*3+1]=p[1];a[i*3+2]=p[2];mnx=Math.min(mnx,p[0]);mxx=Math.max(mxx,p[0]);mny=Math.min(mny,p[1]);mxy=Math.max(mxy,p[1]);}
+ const s=Math.min(2.6/(mxx-mnx),2.0/(mxy-mny)),cx=(mnx+mxx)/2,cy=(mny+mxy)/2;
+ for(let i=0;i<N;i++){a[i*3]=(a[i*3]-cx)*s;a[i*3+1]=(a[i*3+1]-cy)*s+1.05;a[i*3+2]*=s;}
+ if(k!=='nombre')cache[k]=a;return a;}
+let forma='',prog=1;
+function setForma(k){if(k===forma)return;forma=k;
+ // congela la posición actual como punto de partida y viaja a la nueva forma
+ const p=pm.uniforms.prog.value;
+ for(let i=0;i<N;i++){let q=Math.min(1,Math.max(0,p*1.5-rnd[i]*.5));q=q*q*(3-2*q);for(let c=0;c<3;c++){const j=i*3+c;aFrom[j]+=(aTo[j]-aFrom[j])*q;}}
+ aTo.set(build(k));fromAttr.needsUpdate=true;toAttr.needsUpdate=true;prog=0;pm.uniforms.prog.value=0;burst=Math.max(burst,.8);
+ document.querySelectorAll('#shapes button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+
+let burst=0,mx=0,my=0;
+cv.addEventListener('pointerdown',()=>{burst=1;chime([392,523])});
+addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5});
+const clock=new THREE.Clock();let opT=1,bs=0,last=0;
+(function loop(now){requestAnimationFrame(loop);
+ if(LITE&&now-last<30)return;last=now; // ~30 fps en modo ligero: suave y no calienta el celular
+ const t=clock.getElapsedTime(),dt=Math.min(.1,t-(loop.pt||t));loop.pt=t;neb.uniforms.t.value=t;pm.uniforms.t.value=t;
+ pm.uniforms.beat.value=forma==='corazon'?1+.045*Math.pow(Math.sin(t*2.2),8)+.02*Math.sin(t*2.2):1+.015*Math.sin(t*1.2);
+ burst*=.95;bs+=(burst-bs)*.12;pm.uniforms.burst.value=bs;
+ prog=Math.min(1,prog+dt/1.6);pm.uniforms.prog.value=prog;
+ const sway=forma==='nombre'?.12:.3;
+ pts.rotation.y+=(mx*.5+Math.sin(t*.4)*sway-pts.rotation.y)*.05;pts.rotation.x+=(my*.25-pts.rotation.x)*.05;
+ pm.uniforms.op.value+=(opT-pm.uniforms.op.value)*.05;
+ dust.rotation.y=t*.02;dust.position.y=Math.sin(t*.3)*.2;
+ comp?comp.render():RN.render(scene,cam);})(0);
+
+/* ======================= UI ======================= */
+function tema([a,b,c]){const s=document.documentElement.style;s.setProperty('--a',a);s.setProperty('--b',b);
+ neb.uniforms.c1.value.set(a);neb.uniforms.c2.value.set(b);neb.uniforms.c3.value.set(c);pm.uniforms.c1.value.set(a);pm.uniforms.c2.value.set(b);}
+function words(el,txt,delay=0,step=.06){el.innerHTML=txt.split(' ').map((w,i)=>`<span class="w" style="animation-delay:${delay+i*step}s">${w}</span>`).join(' ');return txt.split(' ').length*step+delay;}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
+function saludo(){const h=new Date().getHours();return (h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+', '+CFG.nombre}
+
+function pintarDia(){
+ const vd=addD(CFG.inicio,view-1),sp=view===dayNum()?special():LET.find(l=>l.f&&diff(vd,l.f)===0),m=vd.getMonth();
+ $('mes').textContent=MESES[m][0];$('fecha').textContent=vd.toLocaleDateString('es',{weekday:'short',day:'numeric'});
+ $('n').textContent=view;$('dsub').textContent=view===dayNum()?'de 365 días contigo':'· '+fmt(vd);
+ $('bar').style.width=Math.min(100,view/365*100)+'%';
+ const jd=d0(CFG.juntosDesde),meses=(vd.getFullYear()-jd.getFullYear())*12+vd.getMonth()-jd.getMonth();
+ const mesiversario=vd.getDate()===jd.getDate()&&meses>0&&meses%12;
+ $('hello').textContent=sp?.id==='cumple'?'Feliz cumpleaños, '+CFG.nombre:mesiversario?'Hoy cumplimos '+meses+' meses ♡':saludo();
+ $('w').classList.remove('on');$('cta').classList.remove('on');
+ if(mood){const M=MOODS[mood],f=M.fr[Math.floor(R()*M.fr.length)];tema(M.tema);if(!manualShape)setForma(M.forma);
+  $('tag').textContent=MOOD_TXT[mood];
+  const e=words($('q'),'«'+f[0]+'»');$('w').textContent='— '+f[1];setTimeout(()=>$('w').classList.add('on'),e*1000+300);
+  if(M.carta){$('cta').textContent='Hay una carta para ti ✦';$('cta').dataset.id=M.carta;$('cta').classList.add('on')}return;}
+ if(sp){tema(sp.tema);if(!manualShape)setForma(sp.forma);$('tag').textContent='Hoy es un día especial';
+  words($('q'),sp.id==='cumple'?'Hoy no hay frase del día. Hoy hay algo mucho más grande esperándote.':'Hoy tienes una carta sellada solo para este día.');
+  $('cta').textContent='Abrir: '+sp.t+' ✦';$('cta').dataset.id=sp.id;$('cta').classList.add('on');return;}
+ tema(MESES[m].slice(1));if(!manualShape)setForma(FORMAS_DIA[(view-1)%FORMAS_DIA.length]);
+ const f=FR[(view-1)%FR.length];$('tag').textContent='Carta del día';
+ const e=words($('q'),'«'+f[0]+'»');$('w').textContent='— '+f[1];setTimeout(()=>$('w').classList.add('on'),e*1000+300);}
+
+function abrirDia(){if(sealOpen)return;sealOpen=true;$('seal').classList.add('gone');burst=1.2;chime([523,659,784,1047]);pintarDia();}
+function resetSeal(){sealOpen=false;{const vd=addD(CFG.inicio,view-1);$('mes').textContent=MESES[vd.getMonth()][0];$('fecha').textContent=vd.toLocaleDateString('es',{weekday:'short',day:'numeric'});$('n').textContent=view;$('bar').style.width=Math.min(100,view/365*100)+'%';$('hello').textContent=special()?.id==='cumple'?'Feliz cumpleaños, '+CFG.nombre:saludo();}$('seal').classList.remove('gone');$('q').innerHTML='';$('w').classList.remove('on');$('cta').classList.remove('on');
+ const sp=special();$('sealtxt').textContent=sp?'Hoy es especial. Toca el sello…':'Toca el sello para abrir tu día';
+ const m=addD(CFG.inicio,view-1).getMonth();tema(sp?sp.tema:MESES[m].slice(1));if(!manualShape)setForma(sp?sp.forma:FORMAS_DIA[(view-1)%FORMAS_DIA.length]);}
+$('seal').onclick=abrirDia;
+$('next').onclick=()=>{if(!sealOpen)return abrirDia();if(view>=dayNum()){toast('Ese día todavía no llega ✦ paciencia');return}view++;mood=null;marcar();chime([659,880]);pintarDia()};
+$('prev').onclick=()=>{if(!sealOpen)return abrirDia();if(view<=1){toast('Este fue nuestro primer día');return}view--;mood=null;marcar();chime([440,587]);pintarDia()};
+$('cta').onclick=()=>abrirCarta($('cta').dataset.id);
+
+Object.entries(MOODS).forEach(([k,M])=>{const b=document.createElement('button');b.className='chip';b.textContent=M.l;b.dataset.k=k;
+ b.onclick=()=>{mood=mood===k?null:k;marcar();sealOpen=true;$('seal').classList.add('gone');chime(k==='triste'?[392,466,587]:[523,659]);pintarDia()};$('moods').appendChild(b)});
+{const m=$('moods');let down=false,sx=0,sl=0,moved=false;
+ m.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;moved=false;sx=e.clientX;sl=m.scrollLeft});
+ addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>4){moved=true;m.classList.add('drag')}m.scrollLeft=sl-dx});
+ addEventListener('pointerup',()=>{down=false;m.classList.remove('drag')});
+ m.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+ m.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){m.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});}
+function marcar(){document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.k===mood))}
+
+/* pestañas */
+document.querySelectorAll('#dock button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#dock button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+ opT=b.dataset.v==='hoy'||b.dataset.v==='cielo'?1:.35;
+ if(b.dataset.v==='cartas')lista();if(b.dataset.v==='nos')nos();chime([784]);});
+
+function lista(){$('lista').innerHTML='';LET.forEach(l=>{const u=unlocked(l),b=document.createElement('button'),dd=l.f?diff(l.f,HOY):0;
+ b.className='lrow'+(u?'':' lock');b.innerHTML=`<span class="ic" style="background:${l.env}">${u?l.ic:'🔒'}</span><span><b>${l.t}</b><em>${!l.f?'Siempre abierta para ti':u?(opened.has(l.id)?'Abierta · ':'Ya puedes abrirla · ')+fmt(d0(l.f)):'Se abre el '+fmt(d0(l.f))+' · faltan '+dd+' días'}</em></span>`;
+ b.onclick=()=>{if(u)abrirCarta(l.id);else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast('Paciencia, '+CFG.nombre+': faltan '+dd+' días ✦')}};$('lista').appendChild(b)})}
+function nos(){$('juntos').textContent=Math.max(0,diff(HOY,CFG.juntosDesde)).toLocaleString('es');$('abiertas').textContent=opened.size;$('faltan').textContent=Math.max(0,365-dayNum());}
+
+Object.entries(SH).forEach(([k,s])=>{const b=document.createElement('button');b.dataset.k=k;b.innerHTML=`<span>${s.ic}</span>${k==='nombre'?CFG.nombre:s.l}`;
+ b.onclick=()=>{manualShape=k;setForma(k);chime([659,784])};$('shapes').appendChild(b)});
+function pintarDeseos(){$('wishes').innerHTML=wishes.length?wishes.slice(-4).reverse().map(w=>'✦ '+w).join('<br>'):'Aún no hay deseos en tu cielo.'}
+$('wish').onclick=()=>{const w=prompt('Pide un deseo, '+CFG.nombre+':');if(!w)return;wishes.push(w);store.set('wishes',wishes);burst=1.5;chime([523,659,784,1047,1319]);toast('Tu deseo quedó guardado en el cielo ✦');pintarDeseos()};
+pintarDeseos();
+
+/* ---------- carta animada ---------- */
+let cur=null;
+function abrirCarta(id){const l=LET.find(x=>x.id===id);if(!l)return;cur=l;const s=$('lt').style;
+ s.setProperty('--le',l.env);s.setProperty('--lp',l.paper);s.setProperty('--li',l.ink);s.setProperty('--la',l.acc);s.setProperty('--la2',l.tema[1]);
+ $('ltitle').textContent=l.t;$('pp').textContent=CFG.nombre;$('env').classList.remove('open');$('lt').classList.remove('reading');
+ $('rbody').innerHTML='';$('rsig').classList.remove('on');$('lt').classList.add('show');tema(l.tema);setForma(l.forma);burst=1;chime([523,659]);}
+$('env').onclick=()=>{if($('env').classList.contains('open'))return;$('env').classList.add('open');chime([523,659,784,1047,1319,1568]);burst=1.6;
+ setTimeout(()=>{$('lt').classList.add('reading');const l=cur;
+  $('rdate').textContent=l.f?fmt(d0(l.f)):'para cuando la necesites';$('rh').textContent=l.h;let d=.6;
+  l.b.forEach(p=>{const el=document.createElement('p');$('rbody').appendChild(el);d=words(el,p,d,.045)+.35;});
+  $('rsig').textContent=CFG.firma;setTimeout(()=>$('rsig').classList.add('on'),d*1000);
+  petalos(l.pet);opened.add(l.id);store.set('opened',[...opened]);},1700);};
+function petalos(set){const box=$('petals');box.innerHTML='';for(let i=0;i<34;i++){const e=document.createElement('i');e.textContent=set[i%set.length];
+ e.style.left=R()*100+'%';e.style.fontSize=10+R()*16+'px';e.style.setProperty('--dx',(R()-.5)*160+'px');e.style.setProperty('--r',(R()*720-360)+'deg');
+ e.style.animationDuration=5+R()*6+'s';e.style.animationDelay=R()*5+'s';box.appendChild(e)}}
+$('x').onclick=()=>{$('lt').classList.remove('show','reading');$('petals').innerHTML='';if(sealOpen)pintarDia();else resetSeal()};
+
+/* ---------- sonido ---------- */
+let ac;function chime(fs){try{ac=ac||new AudioContext();const t0=ac.currentTime;
+ fs.forEach((f,i)=>{const o=ac.createOscillator(),o2=ac.createOscillator(),gn=ac.createGain();o.frequency.value=f;o2.frequency.value=f*2.01;
+  o.connect(gn);o2.connect(gn);gn.connect(ac.destination);const s=t0+i*.09;gn.gain.setValueAtTime(0,s);gn.gain.linearRampToValueAtTime(.06,s+.01);
+  gn.gain.exponentialRampToValueAtTime(.0001,s+2.2);o.start(s);o2.start(s);o.stop(s+2.3);o2.stop(s+2.3);})}catch(e){}}
+
+/* ---------- simulador (solo preview) ---------- */
+const SIMS=[['Su cumple · 28 nov','2026-11-28'],['Un día normal','2026-12-03'],['Nochebuena','2026-12-24'],['Navidad','2026-12-25'],['31 dic','2026-12-31'],['Año nuevo','2027-01-01'],['San Valentín','2027-02-14'],['9 meses · 3 ene','2027-01-03'],['Aniversario','2027-04-03'],['Día 100',addD(CFG.inicio,99)]];
+SIMS.forEach(([l,f],i)=>{const b=document.createElement('button');b.textContent=l;if(!i)b.classList.add('on');
+ b.onclick=()=>{document.querySelectorAll('#sim button').forEach(x=>x.classList.toggle('on',x===b));HOY=d0(f);view=dayNum();mood=null;manualShape=null;marcar();
+  $('lt').classList.remove('show','reading');document.querySelector('#dock button').click();resetSeal();};$('sim').appendChild(b)});
+
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+await prepText(CFG.nombre);
+view=dayNum();resetSeal();
+</script></body></html>
