@@ -16,6 +16,15 @@ button{font-family:inherit;cursor:pointer}
 .phone{width:360px;height:770px;max-width:100%;border-radius:54px;background:#000;padding:11px;box-shadow:0 0 0 2px #2a2733,0 40px 120px #000,0 0 120px color-mix(in srgb,var(--a) 25%,transparent);position:relative}
 .screen{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:#07050c}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#rosa{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none}
+.rosa-on #rosa{display:block}.rosa-on #gl{visibility:hidden}
+.rosa-on .top,.rosa-on .hello,.rosa-on .day,.rosa-on .prog{display:none}
+.rz{text-align:center;pointer-events:none!important;margin-top:6px}
+.rz small{font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:var(--dim)}
+.rz h3{font-family:'Great Vibes',cursive;font-weight:400;font-size:44px;color:#f6d7a0;margin:4px 0 2px;text-shadow:0 0 18px rgba(255,80,110,.45)}
+.rz p{font-size:12px;color:var(--dim);letter-spacing:.04em}
+.rq{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:17px;line-height:1.4;text-align:center;color:var(--ink);padding:0 12px 6px;pointer-events:none!important;transition:opacity .8s;text-shadow:0 2px 12px #000}
+.rq em{display:block;font-style:normal;font-family:Inter,sans-serif;font-size:9px;letter-spacing:.3em;color:var(--dim);margin-top:8px;text-transform:uppercase}
 .notch{position:absolute;top:10px;left:50%;translate:-50% 0;width:110px;height:32px;background:#000;border-radius:20px;z-index:40}
 .ui{position:absolute;inset:0;z-index:3;padding:54px 22px 18px;display:flex;flex-direction:column;pointer-events:none}
 .ui>*{pointer-events:auto}
@@ -158,7 +167,7 @@ button{font-family:inherit;cursor:pointer}
 </style></head><body>
 
 <div class="phone"><div class="screen">
- <canvas id="gl"></canvas><div class="notch"></div>
+ <canvas id="gl"></canvas><canvas id="rosa"></canvas><div class="notch"></div>
  <div class="ui">
   <div class="top"><span class="month" id="mes"></span><span id="fecha"></span></div>
   <div class="hello" id="hello">Buenos días, Maddy</div>
@@ -201,7 +210,13 @@ button{font-family:inherit;cursor:pointer}
    <div class="wishes" id="wishes"></div>
   </div></section>
 
-  <nav class="dock" id="dock"><button data-v="hoy" class="on">Hoy</button><button data-v="cartas">Cartas</button><button data-v="nos">Nosotros</button><button data-v="cielo">Cielo</button></nav>
+  <section class="view" id="v-rosa">
+   <div class="rz"><small>Bajo el cristal</small><h3>La rosa eterna</h3><p id="rdias"></p></div>
+   <div class="spacer"></div>
+   <p class="rq" id="rq"></p>
+  </section>
+
+  <nav class="dock" id="dock"><button data-v="hoy" class="on">Hoy</button><button data-v="cartas">Cartas</button><button data-v="nos">Nosotros</button><button data-v="cielo">Cielo</button><button data-v="rosa">Rosa</button></nav>
  </div>
 
  <div class="lt" id="lt">
@@ -461,8 +476,9 @@ function setForma(k){if(k===forma)return;forma=k;
 let burst=0,mx=0,my=0;
 cv.addEventListener('pointerdown',()=>{burst=1;chime([392,523])});
 addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5});
-const clock=new THREE.Clock();let opT=1,bs=0,last=0;
+const clock=new THREE.Clock();let opT=1,bs=0,last=0,rosaOn=false;
 (function loop(now){requestAnimationFrame(loop);
+ if(rosaOn)return; // la rosa tiene su propia escena: no gastamos dos
  if(LITE&&now-last<30)return;last=now; // ~30 fps en modo ligero: suave y no calienta el celular
  const t=clock.getElapsedTime(),dt=Math.min(.1,t-(loop.pt||t));loop.pt=t;neb.uniforms.t.value=t;pm.uniforms.t.value=t;
  pm.uniforms.beat.value=forma==='corazon'?1+.045*Math.pow(Math.sin(t*2.2),8)+.02*Math.sin(t*2.2):1+.015*Math.sin(t*1.2);
@@ -525,7 +541,27 @@ document.querySelectorAll('#dock button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('#dock button').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
  opT=b.dataset.v==='hoy'||b.dataset.v==='cielo'?1:.35;
- if(b.dataset.v==='cartas')lista();if(b.dataset.v==='nos')nos();chime([784]);});
+ if(b.dataset.v==='cartas')lista();if(b.dataset.v==='nos')nos();chime([784]);
+ rosaOn=b.dataset.v==='rosa';document.querySelector('.screen').classList.toggle('rosa-on',rosaOn);
+ if(rosaOn)abrirRosa();else if(rosa)rosa.stop();});
+
+/* la rosa eterna */
+const RFR=[['Todo lo que florece se marchita, decían. No conocían esta rosa: la riego cada día con quererte.','a la manera de Rilke'],
+ ['El tiempo lo devora todo, menos lo que se guarda con cuidado. Por eso te guardo aquí, bajo el cristal.','a la manera de Borges'],
+ ['Amar es elegir lo mismo cada mañana. Yo te elijo a ti, y la rosa sigue abierta.','a la manera de Nietzsche'],
+ ['La belleza salvará el mundo. La tuya ya salvó el mío.','a la manera de Dostoievski'],
+ ['Lo que amamos de verdad nunca se pierde: se vuelve parte de lo que somos.','a la manera de Freud'],
+ ['Es el tiempo que perdiste por tu rosa lo que la hace tan importante.','a la manera de Saint-Exupéry'],
+ ['No se marchita lo que se cuida. Nuestro amor no conoce otoño.','hoy, solo para ti']];
+let rosa=null,ri=0;
+async function abrirRosa(){
+ const d=Math.max(0,diff(HOY,CFG.juntosDesde));
+ $('rdias').textContent=d?d.toLocaleString('es')+' días floreciendo · nunca se marchita':'Florece desde el 3 de abril de 2026';
+ ri=(dayNum()-1)%RFR.length;pintarRosa();
+ if(!rosa){const {crearRosa}=await import('./rosa.js');rosa=crearRosa($('rosa'),{lite:LITE});
+  $('rosa').addEventListener('rosatap',()=>{ri=(ri+1)%RFR.length;pintarRosa();chime([659,988])});}
+ if(rosaOn)rosa.start();}
+function pintarRosa(){const q=$('rq');q.style.opacity=0;setTimeout(()=>{q.innerHTML='«'+RFR[ri][0]+'»<em>'+RFR[ri][1]+' · toca la cúpula</em>';q.style.opacity=1},300)}
 
 function lista(){$('lista').innerHTML='';LET.forEach(l=>{const u=unlocked(l),b=document.createElement('button'),dd=l.f?diff(l.f,HOY):0;
  b.className='lrow'+(u?'':' lock');b.innerHTML=`<span class="ic" style="background:${l.env}">${u?l.ic:'🔒'}</span><span><b>${l.t}</b><em>${!l.f?'Siempre abierta para ti':u?(opened.has(l.id)?'Abierta · ':'Ya puedes abrirla · ')+fmt(d0(l.f)):'Se abre el '+fmt(d0(l.f))+' · faltan '+dd+' días'}</em></span>`;
