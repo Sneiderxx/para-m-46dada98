@@ -1,4 +1,4 @@
-const V='maddy-v4';const A=['./','index.html','rosa.js','img/rosa.webp','manifest.webmanifest','fonts/fonts.css','vendor/three.module.min.js',
+const V='maddy-v5';const A=['./','index.html','rosa.js','img/rosa.webp','img/rosa-depth.png','manifest.webmanifest','fonts/fonts.css','vendor/three.module.min.js',
 'fonts/f0.woff2',
 'fonts/f1.woff2',
 'fonts/f10.woff2',
