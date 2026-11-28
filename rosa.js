@@ -33,8 +33,7 @@ export function crearRosa(canvas,{lite=false}={}){
  addEventListener('resize',()=>on&&size());
  // inclinación: giroscopio en el celular, mouse en la compu
  addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tx=Math.max(-1,Math.min(1,e.gamma/25));ty=Math.max(-1,Math.min(1,(e.beta-45)/25))});
- canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5)*2;ty=((e.clientY-r.top)/r.height-.5)*2});
- canvas.addEventListener('click',()=>{pulso=1;canvas.dispatchEvent(new Event('rosatap'));
+ canvas.addEventListener('click',()=>{canvas.dispatchEvent(new Event('rosatap'));
   if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().catch(()=>{})});
 
  // geometría de la imagen en pantalla (cover, un poco más grande para el parallax)

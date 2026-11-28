@@ -211,7 +211,7 @@ button{font-family:inherit;cursor:pointer}
   </div></section>
 
   <section class="view" id="v-rosa">
-   <div class="rz"><small>Bajo el cristal · inclina el celular</small><h3>La rosa eterna</h3><p id="rdias"></p></div>
+   <div class="rz"><small>Bajo el cristal</small><h3>La rosa eterna</h3><p id="rdias"></p></div>
    <div class="spacer"></div>
    <p class="rq" id="rq"></p>
   </section>
@@ -561,7 +561,7 @@ async function abrirRosa(){
  if(!rosa){const {crearRosa}=await import('./rosa.js');rosa=crearRosa($('rosa'),{lite:LITE});
   $('rosa').addEventListener('rosatap',()=>{ri=(ri+1)%RFR.length;pintarRosa();chime([659,988])});}
  if(rosaOn)rosa.start();}
-function pintarRosa(){const q=$('rq');q.style.opacity=0;setTimeout(()=>{q.innerHTML='«'+RFR[ri][0]+'»<em>'+RFR[ri][1]+' · toca la cúpula</em>';q.style.opacity=1},300)}
+function pintarRosa(){const q=$('rq');q.style.opacity=0;setTimeout(()=>{q.innerHTML='«'+RFR[ri][0]+'»<em>'+RFR[ri][1]+'</em>';q.style.opacity=1},300)}
 
 function lista(){$('lista').innerHTML='';LET.forEach(l=>{const u=unlocked(l),b=document.createElement('button'),dd=l.f?diff(l.f,HOY):0;
  b.className='lrow'+(u?'':' lock');b.innerHTML=`<span class="ic" style="background:${l.env}">${u?l.ic:'🔒'}</span><span><b>${l.t}</b><em>${!l.f?'Siempre abierta para ti':u?(opened.has(l.id)?'Abierta · ':'Ya puedes abrirla · ')+fmt(d0(l.f)):'Se abre el '+fmt(d0(l.f))+' · faltan '+dd+' días'}</em></span>`;
